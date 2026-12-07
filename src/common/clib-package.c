@@ -14,6 +14,7 @@
 #include "clib-cache.h"
 #include "clib-package.h"
 #include "clib-settings.h"
+#include "clib-validate.h"
 #include "debug/debug.h"
 #include "fs/fs.h"
 #include "hash/hash.h"
@@ -1364,6 +1365,18 @@ int clib_package_install(clib_package_t *pkg, const char *dir, int verbose) {
 #endif
 
   if (!pkg || !dir) {
+    rc = -1;
+    goto cleanup;
+  }
+
+  // the package name comes straight from the fetched clib.json/package.json and
+  // is used below to build the install directory; reject names that would let a
+  // crafted manifest write outside `dir` (e.g. "../../../etc").
+  if (!clib_validate_name(pkg->name)) {
+    if (verbose) {
+      logger_error("error", "invalid package name: %s",
+                   pkg->name ? pkg->name : "(null)");
+    }
     rc = -1;
     goto cleanup;
   }

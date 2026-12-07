@@ -13,4 +13,12 @@
  */
 int clib_validate(const char *file);
 
+/**
+ * Validate that `name` is safe to use as a single path component when building
+ * an install or cache directory (i.e. it cannot escape the parent directory).
+ *
+ * @return 1 if `name` is safe, 0 otherwise
+ */
+int clib_validate_name(const char *name);
+
 #endif
