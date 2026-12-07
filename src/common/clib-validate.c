@@ -91,3 +91,18 @@ done:
     json_value_free(root);
   return rc;
 }
+
+int clib_validate_name(const char *name) {
+  if (NULL == name || '\0' == name[0])
+    return 0;
+
+  // a package name must be a single path component
+  if (strchr(name, '/') || strchr(name, '\\'))
+    return 0;
+
+  // reject parent-directory traversal
+  if (strstr(name, ".."))
+    return 0;
+
+  return 1;
+}
