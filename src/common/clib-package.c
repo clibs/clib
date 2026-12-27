@@ -1230,6 +1230,7 @@ int clib_package_install_executable(clib_package_t *pkg, const char *dir,
     }
 
     free(command);
+    command = NULL;
   }
 
   if (pkg->flags) {
@@ -1246,7 +1247,8 @@ int clib_package_install_executable(clib_package_t *pkg, const char *dir,
       asprintf(&flags, "%s", pkg->flags);
     }
 
-    setenv("CFLAGS", cflags, 1);
+    setenv("CFLAGS", flags, 1);
+    free(flags);
   }
 
   E_FORMAT(&command, "cd %s && %s", unpack_dir, pkg->install);
